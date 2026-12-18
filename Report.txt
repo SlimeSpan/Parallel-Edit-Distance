@@ -1,0 +1,31 @@
+Test edit distance.c 
+a simple comparison using the most basic algorithm to my edit_distance.c implementation,
+running a total of 5000 times from len 1 to 5000check result with randomly generated characters.
+
+
+
+edit_distance.c
+
+Block Size:
+used 2048 block size reust is result on my laptop: Edit distance: 944277, Time taken: 149267.500315 ms 
+
+when use 1024 block size result is Edit distance: 944286, Time taken: 170622.198190 ms
+
+when use 4096 :Edit distance: 944213, Time taken: 152021.912227 ms 
+
+generally 2048 is faster than other block size
+
+
+Thread:
+No fixed thread. 
+use sysconf to get avalible core number. And -1 to leave one thread for system
+if no way to get, use 8 threads
+
+
+
+
+main.c 
+benchmark 1M *1M size
+result on my laptop: Edit distance: 944277, Time taken: 149267.500315 ms 
+result on coelinux : Edit distance: 944180, Tiem taken: 77664.582139 ms
+
