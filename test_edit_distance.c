@@ -76,7 +76,7 @@ int main()
     printf("Time taken for 10000-length strings: %.2f ms\n", t2 - t1);
 
     t1= now_ms();
-    cse2421_edit_distance(str1, str2, 10000);
+    parallel_edit_distance(str1, str2, 10000);
     t2 = now_ms();
     printf("Time taken for 10000-length strings: %.2f ms\n", t2 - t1);
     
@@ -91,7 +91,7 @@ int main()
     gen_random_string(str1, i);
     gen_random_string(str2, i);
 
-    int a = cse2421_edit_distance(str1, str2, i);
+    int a = parallel_edit_distance(str1, str2, i);
     int b = compute_distance(str1, str2, i);
 
     if (a != b) {

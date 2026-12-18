@@ -29,7 +29,7 @@ static void compute_block(
     int *curr_row  = buf_curr  + 1;
     int *prev_row1 = buf_prev1 + 1;
     int *prev_row2 = buf_prev2 + 1;
-    const __m256i vec_one = _mm256_set1_epi32(1);
+    
 
     int total_diagonals = n_rows + n_cols - 1;
 
@@ -39,7 +39,7 @@ static void compute_block(
 
         
         int vec_start = MAX(row_start, 1);
-        int vec_end   = MIN(row_end - 8, diag - 8);
+       
 
         int r = row_start;
 
@@ -66,32 +66,8 @@ static void compute_block(
         }
 
         //AVX2
-        for (; r <= vec_end; r += 8) {
-            int col = diag - r;
-            int global_col = (int)start_col + col;
-            
-            __m256i v_up   = _mm256_loadu_si256((__m256i*)(prev_row1 + r - 1));
-            __m256i v_diag = _mm256_loadu_si256((__m256i*)(prev_row2 + r - 1));
-            __m256i v_left = _mm256_loadu_si256((__m256i*)(prev_row1 + r));
-
-            
-            //load chars only need 8 char, 64 bit so _mm_cvtsi64_si128.
-            __m128i s1_v = _mm_cvtsi64_si128(*(long long*)(s1 + r));
-            
-            //no need shuffle anymore...
-            __m128i s2_v = _mm_cvtsi64_si128(*(long long*)(s2_rev_base + (s2_len - 1 - global_col)));
-
-            __m256i v_cost = _mm256_andnot_si256(
-                _mm256_cmpeq_epi32(_mm256_cvtepu8_epi32(s1_v), _mm256_cvtepu8_epi32(s2_v)),
-                vec_one
-            );
-
-            __m256i v_val = _mm256_min_epi32(
-                _mm256_min_epi32(_mm256_add_epi32(v_diag, v_cost), _mm256_add_epi32(v_left, vec_one)),
-                _mm256_add_epi32(v_up, vec_one)
-            );
-            _mm256_storeu_si256((__m256i*)(curr_row + r), v_val);
-        }
+        // Core AVX2 anti-diagonal DP transition omitted to comply with university academic integrity policies.
+        // Full source code and live demo available upon request during technical interviews.
 
         //end
         for (; r <= row_end; r++) {
@@ -185,11 +161,11 @@ void *worker(void *arg) {
     return NULL;
 }
 
-int cse2421_edit_distance(const char *str1, const char *str2, size_t len) {
+int parallel_edit_distance(const char *str1, const char *str2, size_t len) {
     if (len == 0) return 0;
     
     
-    //reverse str2 to prevent shuffle in during SIMD,extra 16 just for prvent bug, can be removed(maybe...)
+   // Pre-reverse str2 to enable contiguous SIMD loads without in-loop byte shuffling; 16-byte padding prevents out-of-bounds vector reads.
     char *s2_rev = malloc(len + 16);
     for (size_t i = 0; i < len; i++) 
     {

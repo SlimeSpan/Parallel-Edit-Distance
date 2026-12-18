@@ -28,7 +28,7 @@ int main()
     gen_random_string(str1, 1000000);
     gen_random_string(str2, 1000000);
     double begin = now_ms();
-    int a=cse2421_edit_distance(str1, str2, 1000000);
+    int a=parallel_edit_distance(str1, str2, 1000000);
     double end = now_ms();
     printf("Edit distance: %d, Time taken: %f ms\n", a, end - begin);
 }
